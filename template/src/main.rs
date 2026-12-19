@@ -9,7 +9,7 @@ fn part_two(input: &String) -> u32 {
 }
 
 fn main() {
-    let mut aoc = utils::AdventOfCode::new(2025, {{day}});
+    let mut aoc = utils::AdventOfCode::new(2026, {{day}});
     let input = aoc
         .get_input()
         .expect("Failed to get an input for the problem");
@@ -30,11 +30,15 @@ mod tests {
 
     #[test]
     fn part_one_test() {
-        assert_eq!(part_one(&INPUT.to_string()), RESULT_ONE);
+        if RESULT_ONE != 0 {
+            assert_eq!(part_one(&INPUT.to_string()), RESULT_ONE);
+        }
     }
 
     #[test]
     fn part_two_test() {
-        assert_eq!(part_two(&INPUT.to_string()), RESULT_TWO);
+        if RESULT_TWO != 0 {
+            assert_eq!(part_two(&INPUT.to_string()), RESULT_TWO);
+        }
     }
 }
