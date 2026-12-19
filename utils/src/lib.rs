@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-const SESSION_KEY: &str = "53616c7465645f5f56a795a2d21d25f0e721f189c29881064fd18bca0b0ca1cbdadf9eea89e0529b5256f301fc5e9ed3915e295f7582b0f301697436a0b4f6a0";
+const SESSION_KEY: &str = "53616c7465645f5f0aa55ac34dc14313fcf2955f3bbd7945f0110d873bebb92122f817ccec4df7034afc377aabf1a34f95a150450c1723138a7171d4e043e68e";
 
 pub struct AdventOfCode {
     url: String,
