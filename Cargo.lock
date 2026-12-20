@@ -99,6 +99,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "day1_26"
+version = "0.1.0"
+dependencies = [
+ "utils",
+]
+
+[[package]]
 name = "day2"
 version = "0.1.0"
 dependencies = [
@@ -115,6 +122,13 @@ dependencies = [
 
 [[package]]
 name = "day2_24"
+version = "0.1.0"
+dependencies = [
+ "utils",
+]
+
+[[package]]
+name = "day2_26"
 version = "0.1.0"
 dependencies = [
  "utils",
