@@ -5,3 +5,7 @@ edition = "2021"
 
 [dependencies]
 utils = { path = "../../utils" }
+
+[features]
+part1 = []
+part2 = []

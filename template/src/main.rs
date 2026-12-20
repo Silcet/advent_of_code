@@ -1,10 +1,10 @@
 use utils;
 
-fn part_one(input: &String) -> u32 {
+fn part_one(_input: &String) -> u32 {
     unimplemented!()
 }
 
-fn part_two(input: &String) -> u32 {
+fn part_two(_input: &String) -> u32 {
     unimplemented!()
 }
 
@@ -14,11 +14,17 @@ fn main() {
         .get_input()
         .expect("Failed to get an input for the problem");
 
-    let first_result = part_one(&input);
-    println!("Part one result: {first_result}");
+    #[cfg(feature = "part1")]
+    {
+        let first_result = part_one(&input);
+        println!("Part one result: {first_result}");
+    }
 
-    let second_result = part_two(&input);
-    println!("Part two result: {second_result}");
+    #[cfg(feature = "part2")]
+    {
+        let second_result = part_two(&input);
+        println!("Part two result: {second_result}");
+    }
 }
 
 #[cfg(test)]
@@ -29,16 +35,14 @@ mod tests {
     const RESULT_TWO: u32 = 0;
 
     #[test]
+    #[cfg(feature = "part1")]
     fn part_one_test() {
-        if RESULT_ONE != 0 {
-            assert_eq!(part_one(&INPUT.to_string()), RESULT_ONE);
-        }
+        assert_eq!(part_one(&INPUT.to_string()), RESULT_ONE);
     }
 
     #[test]
+    #[cfg(feature = "part2")]
     fn part_two_test() {
-        if RESULT_TWO != 0 {
-            assert_eq!(part_two(&INPUT.to_string()), RESULT_TWO);
-        }
+        assert_eq!(part_two(&INPUT.to_string()), RESULT_TWO);
     }
 }
