@@ -2,6 +2,7 @@ use std::collections::{BTreeSet, HashSet};
 
 use lib::coordinate::Coordinate;
 use utils;
+use utils::debug_println;
 
 struct TreeMap {
     pub map: HashSet<Coordinate<u32>>,
@@ -93,7 +94,6 @@ fn part_one(input: &String) -> usize {
                 .map(|diagonal| (origin, diagonal))
                 .collect::<Vec<_>>()
         })
-        .inspect(|f| println!("{:?}", f))
         .filter_map(|(origin, diagonal)| {
             let missing_corners = missing_corners(&origin, &diagonal);
             if tree_map.map.contains(&missing_corners.0.into())
@@ -111,7 +111,7 @@ fn part_one(input: &String) -> usize {
         })
         .collect();
 
-    println!("{:?}", squares);
+    debug_println!("{:?}", squares);
 
     squares.len()
 }
@@ -207,7 +207,7 @@ mod tests {
             .zip(RESULTS_ONE.iter())
             .for_each(|(&input, &result)| {
                 let guess = part_one(&input.to_string());
-                println!("Guess: {}\n{}", guess, input);
+                debug_println!("Guess: {}\n{}", guess, input);
                 assert_eq!(part_one(&input.to_string()), result)
             });
     }

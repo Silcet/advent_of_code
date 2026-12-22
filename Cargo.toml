@@ -8,6 +8,6 @@ members = [
     "2025/day*",
     "2026/day1_26",
     "2026/day2_26",
-    "2026/day3_26", "test_lib",
+    "2026/day3_26",
 ]
 resolver = "2"

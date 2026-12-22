@@ -9,3 +9,4 @@ utils = { path = "../../utils" }
 [features]
 part1 = []
 part2 = []
+debug = []

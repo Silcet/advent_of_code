@@ -59,6 +59,14 @@ impl AdventOfCode {
     }
 }
 
+#[macro_export]
+macro_rules! debug_println {
+    ($($arg:tt)*) => {
+        #[cfg(feature = "debug")]
+        std::println!($($arg)*)
+    };
+}
+
 #[cfg(test)]
 mod tests {
     use crate::*;
