@@ -1,0 +1,13 @@
+[package]
+name = "day3_26"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+utils = { path = "../../utils" }
+lib = { path = "../../lib" }
+
+[features]
+default = ["part1"]
+part1 = []
+part2 = []

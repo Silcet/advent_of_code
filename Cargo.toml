@@ -1,11 +1,13 @@
 [workspace]
 members = [
     "utils",
+    "lib",
     "2022/day*",
     "2023/day*",
     "2024/day*",
     "2025/day*",
     "2026/day1_26",
     "2026/day2_26",
+    "2026/day3_26", "test_lib",
 ]
 resolver = "2"
