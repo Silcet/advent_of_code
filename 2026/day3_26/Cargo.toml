@@ -8,7 +8,8 @@ utils = { path = "../../utils" }
 lib = { path = "../../lib" }
 
 [features]
-default = ["part1"]
+default = ["part1", "part2"]
 part1 = []
 part2 = []
 debug = []
+experiment = []

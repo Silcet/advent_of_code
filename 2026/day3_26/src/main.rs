@@ -1,16 +1,34 @@
-use std::collections::{BTreeSet, HashSet};
+use std::{
+    collections::{BTreeSet, HashSet},
+    fmt::Debug,
+    hash::Hash,
+};
 
-use lib::coordinate::Coordinate;
+use lib::coordinate::{Coordinate, CoordinateTypes};
 use utils;
 use utils::debug_println;
 
-struct TreeMap {
-    pub map: HashSet<Coordinate<u32>>,
+struct TreeMap<T: CoordinateTypes> {
+    pub map: HashSet<Coordinate<T>>,
     pub height: usize,
     pub width: usize,
 }
 
-impl TreeMap {
+impl<
+        T: CoordinateTypes
+            + Eq
+            + Hash
+            + TryInto<i32>
+            + Copy
+            + TryFrom<usize>
+            + TryFrom<u32>
+            + TryFrom<i32>,
+    > TreeMap<T>
+where
+    <T as TryFrom<usize>>::Error: Debug,
+    <T as TryInto<i32>>::Error: Debug,
+    <T as TryFrom<i32>>::Error: Debug,
+{
     pub fn new(input: &String) -> Self {
         let mut tree_map = HashSet::new();
         input.trim().lines().enumerate().for_each(|(row, line)| {
@@ -20,8 +38,8 @@ impl TreeMap {
                 .for_each(|(column, _)| {
                     tree_map
                         .insert(Coordinate {
-                            x: column as u32,
-                            y: row as u32,
+                            x: column.try_into().unwrap(),
+                            y: row.try_into().unwrap(),
                         })
                         .ok_or("Failed to insert tree")
                         .unwrap()
@@ -36,11 +54,11 @@ impl TreeMap {
     }
 
     pub fn within(&self, coordinate: &Coordinate<i32>) -> bool {
-        (0..self.width as i32).contains(&coordinate.x)
-            && (0..self.height as i32).contains(&coordinate.y)
+        (0..self.width as i32).contains(&coordinate.x.try_into().unwrap())
+            && (0..self.height as i32).contains(&coordinate.y.try_into().unwrap())
     }
 
-    pub fn diagonals(&self, origin: &Coordinate<u32>) -> Vec<Coordinate<u32>> {
+    pub fn diagonals(&self, origin: &Coordinate<T>) -> Vec<Coordinate<T>> {
         let mut diagonals = Vec::<_>::new();
 
         const DIAGONAL_DIRECTIONS: [Coordinate<i32>; 4] = [
@@ -51,10 +69,17 @@ impl TreeMap {
         ];
 
         for direction in DIAGONAL_DIRECTIONS {
-            let mut candidate: Coordinate<i32> = Into::<Coordinate<i32>>::into(origin) + direction;
+            let mut candidate: Coordinate<i32> = Coordinate::new(
+                origin.x.try_into().unwrap() + direction.x,
+                origin.y.try_into().unwrap() + direction.y,
+            );
             while self.within(&candidate) {
-                if self.map.contains(&candidate.try_into().unwrap()) {
-                    diagonals.push(candidate.try_into().unwrap());
+                let mapped_candidate = Coordinate::new(
+                    candidate.x.try_into().unwrap(),
+                    candidate.y.try_into().unwrap(),
+                );
+                if self.map.contains(&mapped_candidate) {
+                    diagonals.push(mapped_candidate);
                 }
                 candidate = candidate + direction;
             }
@@ -74,8 +99,20 @@ pub fn missing_corners(
     )
 }
 
+pub enum Direction {
+    CW,
+    CCW,
+}
+
+pub fn rotate_vector(vector: (i32, i32), direction: Direction) -> (i32, i32) {
+    match direction {
+        Direction::CW => (-vector.1, vector.0),
+        Direction::CCW => (vector.1, -vector.0),
+    }
+}
+
 fn part_one(input: &String) -> usize {
-    let tree_map = TreeMap::new(input);
+    let tree_map = TreeMap::<u32>::new(input);
 
     let squares: HashSet<_> = tree_map
         .map
@@ -117,33 +154,118 @@ fn part_one(input: &String) -> usize {
 }
 
 fn part_two(_input: &String) -> u32 {
-    unimplemented!()
+    // let tree_map = TreeMap::new(input);
+
+    // let squares: HashSet<_> = tree_map
+    //     .map
+    //     .iter().filter_map(|origin| {
+    //         tree_map.map.iter().map(|tree| (origin.try_into(), tree.try_into() - origin.try_into()))
+    //     })
+    0
+}
+
+fn experiment() {
+    const INPUTS_TWO: [&str; 8] = [
+        "#...#
+.....
+.....
+.....
+#...#",
+        ".#...
+....#
+.....
+#....
+...#.",
+        "..#..
+.....
+#...#
+.....
+..#..",
+        "....#..
+.......
+#......
+.......
+......#
+.......
+..#....",
+        "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#",
+        "..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..",
+        "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+        "#######
+#######
+#######
+#######
+#######
+#######
+#######",
+    ];
+
+    INPUTS_TWO
+        .iter()
+        .take(2)
+        .inspect(|input| println!("{}", input))
+        .map(|&input| TreeMap::new(&input.to_string()))
+        .for_each(|map| {
+            println!("Has {} trees", map.map.len());
+            map.map.iter().for_each(|tree| {
+                map.map.iter().for_each(|other_tree| {
+                    println!(
+                        "{:?} - {:?} = {:?}",
+                        tree,
+                        other_tree,
+                        Into::<Coordinate<i32>>::into(tree) - (*other_tree).into()
+                    )
+                });
+            })
+        });
 }
 
 fn main() {
-    let mut aoc = utils::AdventOfCode::new(2026, 3);
-    let input = aoc
-        .get_input()
-        .expect("Failed to get an input for the problem");
-
-    #[cfg(feature = "part1")]
+    #[cfg(not(feature = "experiment"))]
     {
-        let first_result = part_one(&input);
-        println!("Part one result: {first_result}");
+        let mut aoc = utils::AdventOfCode::new(2026, 3);
+        let input = aoc
+            .get_input()
+            .expect("Failed to get an input for the problem");
+
+        #[cfg(feature = "part1")]
+        {
+            let first_result = part_one(&input);
+            println!("Part one result: {first_result}");
+        }
+
+        #[cfg(feature = "part2")]
+        {
+            let second_result = part_two(&input);
+            println!("Part two result: {second_result}");
+        }
     }
 
-    #[cfg(feature = "part2")]
-    {
-        let second_result = part_two(&input);
-        println!("Part two result: {second_result}");
-    }
+    #[cfg(feature = "experiment")]
+    experiment();
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    const INPUTS_COUNT: usize = 10;
-    const INPUTS: [&str; INPUTS_COUNT] = [
+    const INPUTS_ONE_COUNT: usize = 10;
+    const INPUTS_ONE: [&str; INPUTS_ONE_COUNT] = [
         "#...#
 .....
 .....
@@ -196,18 +318,68 @@ mod tests {
 #####
 #####",
     ];
-    const RESULTS_ONE: [usize; INPUTS_COUNT] = [1, 1, 1, 1, 2, 2, 2, 2, 5, 30];
-    const RESULT_TWO: u32 = 0;
+    const RESULTS_ONE: [usize; INPUTS_ONE_COUNT] = [1, 1, 1, 1, 2, 2, 2, 2, 5, 30];
+    const INPUTS_TWO_COUNT: usize = 8;
+    const INPUTS_TWO: [&str; INPUTS_TWO_COUNT] = [
+        "#...#
+.....
+.....
+.....
+#...#",
+        ".#...
+....#
+.....
+#....
+...#.",
+        "..#..
+.....
+#...#
+.....
+..#..",
+        "....#..
+.......
+#......
+.......
+......#
+.......
+..#....",
+        "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#",
+        "..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..",
+        "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+        "#######
+#######
+#######
+#######
+#######
+#######
+#######",
+    ];
+    const RESULTS_TWO: [u32; INPUTS_TWO_COUNT] = [1, 1, 1, 1, 6, 6, 5, 196];
 
     #[test]
     #[cfg(feature = "part1")]
     fn part_one_test() {
-        INPUTS
+        INPUTS_ONE
             .iter()
             .zip(RESULTS_ONE.iter())
             .for_each(|(&input, &result)| {
-                let guess = part_one(&input.to_string());
-                debug_println!("Guess: {}\n{}", guess, input);
+                debug_println!("Guess: {}\n{}", part_one(&input.to_string()), input);
                 assert_eq!(part_one(&input.to_string()), result)
             });
     }
@@ -215,17 +387,23 @@ mod tests {
     #[test]
     #[cfg(feature = "part2")]
     fn part_two_test() {
-        assert_eq!(part_two(&INPUT.to_string()), RESULT_TWO);
+        INPUTS_TWO
+            .iter()
+            .zip(RESULTS_TWO.iter())
+            .for_each(|(&input, &result)| {
+                debug_println!("Guess: {}\n{}", part_two(&input.to_string()), input);
+                assert_eq!(part_two(&input.to_string()), result)
+            });
     }
 
     #[test]
     fn tree_map_test() {
-        const TREE_MAP_RESULTS: [usize; INPUTS_COUNT] = [4, 4, 4, 16, 8, 7, 8, 10, 9, 25];
-        INPUTS
+        const TREE_MAP_RESULTS: [usize; INPUTS_ONE_COUNT] = [4, 4, 4, 16, 8, 7, 8, 10, 9, 25];
+        INPUTS_ONE
             .iter()
             .zip(TREE_MAP_RESULTS.iter())
             .for_each(|(&input, &result)| {
-                assert_eq!(TreeMap::new(&input.to_string()).map.len(), result)
+                assert_eq!(TreeMap::<u32>::new(&input.to_string()).map.len(), result)
             });
     }
 
@@ -246,7 +424,7 @@ mod tests {
         ];
         const DIAGONALS_RESULTS: [usize; POINTS_COUNT] = [1, 1, 1, 1, 0, 0, 0, 0, 4, 2];
 
-        let map = TreeMap::new(&INPUTS.first().unwrap().to_string());
+        let map = TreeMap::new(&INPUTS_ONE.first().unwrap().to_string());
         assert_eq!(
             map.diagonals(STARTING_POINTS.first().unwrap()),
             vec![Coordinate::new(4, 4)]
