@@ -2,7 +2,7 @@ use std::{
     cmp::Ordering,
     hash::{Hash, Hasher},
     num::TryFromIntError,
-    ops::Add,
+    ops::{Add, Sub},
 };
 
 pub trait CoordinateTypes {}
@@ -84,6 +84,16 @@ impl<T: CoordinateTypes + Add<Output = T>> Add for Coordinate<T> {
         Self::Output {
             x: self.x + rhs.x,
             y: self.y + rhs.y,
+        }
+    }
+}
+
+impl<T: CoordinateTypes + Sub<Output = T>> Sub for Coordinate<T> {
+    type Output = Coordinate<T>;
+    fn sub(self, rhs: Self) -> Self::Output {
+        Self::Output {
+            x: self.x - rhs.x,
+            y: self.y - rhs.y,
         }
     }
 }
