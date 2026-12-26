@@ -1,5 +1,6 @@
 use std::{
     cmp::Ordering,
+    fmt::Display,
     hash::{Hash, Hasher},
     num::TryFromIntError,
     ops::{Add, Sub},
@@ -95,5 +96,11 @@ impl<T: CoordinateTypes + Sub<Output = T>> Sub for Coordinate<T> {
             x: self.x - rhs.x,
             y: self.y - rhs.y,
         }
+    }
+}
+
+impl<T: CoordinateTypes + Display> Display for Coordinate<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "({}, {})", self.x, self.y)
     }
 }
