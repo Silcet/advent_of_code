@@ -104,11 +104,27 @@ pub enum Direction {
     CCW,
 }
 
-pub fn rotate_vector(vector: (i32, i32), direction: Direction) -> (i32, i32) {
+pub fn rotate_vector(vector: &Coordinate<i32>, direction: &Direction) -> Coordinate<i32> {
     match direction {
-        Direction::CW => (-vector.1, vector.0),
-        Direction::CCW => (vector.1, -vector.0),
+        Direction::CW => Coordinate::new(-vector.y, vector.x),
+        Direction::CCW => Coordinate::new(vector.y, -vector.x),
     }
+}
+
+pub fn find_points_direction(
+    origin: &Coordinate<i32>,
+    vector: &Coordinate<i32>,
+    direction: &Direction,
+) -> BTreeSet<Coordinate<i32>> {
+    let mut points = BTreeSet::<Coordinate<i32>>::new();
+    let first_point = *origin + *vector;
+    let second_point = first_point + rotate_vector(vector, direction);
+    let third_point = second_point + rotate_vector(&(second_point - first_point), direction);
+    points.insert(origin.clone());
+    points.insert(first_point);
+    points.insert(second_point);
+    points.insert(third_point);
+    points
 }
 
 fn part_one(input: &String) -> usize {
@@ -153,17 +169,35 @@ fn part_one(input: &String) -> usize {
     squares.len()
 }
 
-fn part_two(_input: &String) -> u32 {
-    // let tree_map = TreeMap::new(input);
+fn part_two(input: &String) -> u32 {
+    let tree_map = TreeMap::<i32>::new(input);
+    println!("{}", input);
 
-    // let squares: HashSet<_> = tree_map
-    //     .map
-    //     .iter().filter_map(|origin| {
-    //         tree_map.map.iter().map(|tree| (origin.try_into(), tree.try_into() - origin.try_into()))
-    //     })
-    0
+    let squares: HashSet<_> = tree_map
+        .map
+        .iter()
+        .map(|origin| {
+            tree_map
+                .map
+                .iter()
+                .map(|tree| (origin.clone(), (*tree - *origin)))
+                .flat_map(|(origin, vector)| {
+                    vec![
+                        find_points_direction(&origin, &vector, &Direction::CW),
+                        find_points_direction(&origin, &vector, &Direction::CCW),
+                    ]
+                })
+                .filter(|square| {
+                    square.len() == 4 && square.iter().all(|point| tree_map.map.contains(point))
+                })
+                .collect::<Vec<BTreeSet<Coordinate<i32>>>>()
+        })
+        .flatten()
+        .collect();
+    squares.len() as u32
 }
 
+#[cfg(feature = "experiment")]
 fn experiment() {
     const INPUTS_TWO: [&str; 8] = [
         "#...#
